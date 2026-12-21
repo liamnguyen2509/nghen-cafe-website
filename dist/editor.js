@@ -13,6 +13,15 @@ const groupName=(key)=>names[key]||titles[key]||key;
 function blank(v){if(Array.isArray(v))return [];if(v&&typeof v==='object')return Object.fromEntries(Object.entries(v).map(([k,x])=>[k,blank(x)]));return ''}
 function get(path,obj=current){return path.reduce((x,k)=>x?.[k],obj)}
 function set(path,v){get(path.slice(0,-1))[path.at(-1)]=v;save()}
+const ISO_DATE=/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2})?(Z|[+-]\d{2}:\d{2})$/;
+function dateError(promo,key){
+ const v=promo?.[key];if(!v)return '';
+ if(!ISO_DATE.test(v)||Number.isNaN(Date.parse(v)))return 'Ngày chưa đúng dạng. VD: 2027-01-01T00:00:00+07:00';
+ if(key==='endsAt'&&promo.startsAt&&Date.parse(v)<=Date.parse(promo.startsAt))return 'Ngày kết thúc phải sau ngày bắt đầu.';
+ return '';
+}
+function checkDates(){document.querySelectorAll('.date-error').forEach(x=>x.check())}
+const dateProblems=()=>(current.perks?.promotions||[]).filter(p=>dateError(p,'startsAt')||dateError(p,'endsAt')).length;
 function field(v,path,key){
  if(Array.isArray(v)){
   const g=el('div','edit-group'),h=el('h3','',groupName(key)),a=el('div','edit-array');
@@ -32,7 +41,13 @@ function field(v,path,key){
  if(key==='startsAt'||key==='endsAt')input.placeholder='VD: 2027-01-01T00:00:00+07:00';
  const image=/image|gallery/i.test(key)||/\.(webp|jpg|png|jpeg|avif)(\?|$)/i.test(v);
  if(image){const preview=el('img');preview.alt='Xem trước ảnh';preview.loading='lazy';preview.src=v;wrap.append(preview);input.onchange=()=>{preview.src=input.value}}
- input.oninput=()=>set(path,input.value);wrap.append(input);return wrap;
+ input.oninput=()=>{set(path,input.value);checkDates()};wrap.append(input);
+ if(key==='startsAt'||key==='endsAt'){
+  const error=el('span','date-error');error.setAttribute('role','alert');
+  error.check=()=>{const text=dateError(get(path.slice(0,-1)),key);if(error.textContent!==text)error.textContent=text;input.setAttribute('aria-invalid',String(!!text))};
+  error.check();wrap.append(error);
+ }
+ return wrap;
 }
 function render(v,path,key){
  if(!v||typeof v!=='object'||Array.isArray(v))return field(v,path,key);
@@ -58,7 +73,7 @@ function valid(candidate,model){
 (async()=>{
  try{original=await fetch('content.json',{cache:'no-cache'}).then(r=>r.json());current=clone(original);const draft=localStorage.getItem(STORAGE);if(draft){try{const parsed=JSON.parse(draft);current=valid(parsed,original)?parsed:migrate(parsed)}catch{}}renderAll();status(draft?'Đã tải bản nháp':'Nội dung hiện hành');
  $('#preview').onclick=()=>{save();window.open('index.html?draft=1','_blank','noopener')};
- $('#export').onclick=()=>{const blob=new Blob([JSON.stringify(current,null,2)+'\n'],{type:'application/json;charset=utf-8'});const u=URL.createObjectURL(blob);const a=el('a');a.href=u;a.download='content.json';a.click();setTimeout(()=>URL.revokeObjectURL(u),1500);status('Đã xuất content.json')};
+ $('#export').onclick=()=>{const blob=new Blob([JSON.stringify(current,null,2)+'\n'],{type:'application/json;charset=utf-8'});const u=URL.createObjectURL(blob);const a=el('a');a.href=u;a.download='content.json';a.click();setTimeout(()=>URL.revokeObjectURL(u),1500);const bad=dateProblems();status(bad?'Đã xuất, nhưng '+bad+' chương trình có ngày sai':'Đã xuất content.json')};
  $('#reset').onclick=()=>{if(confirm('Khôi phục nội dung từ file đã triển khai? Bản nháp sẽ bị xóa.')){current=clone(original);localStorage.removeItem(STORAGE);renderAll();status('Đã khôi phục nội dung gốc')}};
  $('#import').onchange=async e=>{try{const file=e.target.files[0];if(!file)return;const obj=JSON.parse(await file.text());if(!obj||typeof obj!=='object'||!obj.brand||!obj.home)throw Error('Cấu trúc JSON không phù hợp.');current=valid(obj,original)?obj:migrate(obj);save();renderAll();status('Đã nhập nội dung mới')}catch(e){status(e.message||'Không thể đọc tệp')}finally{$('#import').value=''}};
  }catch(e){status('Không tải được nội dung. Hãy thử tải lại trang.');console.error(e)}
