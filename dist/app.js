@@ -12,6 +12,7 @@ const link = (text,href,type='textlink',target='') => '<a class="'+type+'" href=
 const title = (text,tag='h2',cls='')=>'<'+tag+' class="'+cls+'">'+multiline(text)+'</'+tag+'>';
 const para = (text,cls='')=>'<p class="'+cls+'">'+esc(text)+'</p>';
 const label = text=>para(text,'eyebrow');
+const tel = v => 'tel:'+String(v??'').replace(/[^\d+]/g,'');
 const page = document.body.dataset.page;
 const draftMode = new URLSearchParams(location.search).get('draft')==='1';
 const pageHref = {home:'index.html',story:'nghen-ke.html',ganh:'chuyen-ben-ganh.html',menu:'menu.html',stores:'cua-hang.html',perks:'uu-dai.html',join:'dong-hanh.html'};
@@ -28,7 +29,7 @@ function header(d){
   window.addEventListener('resize',()=>{if(innerWidth>1050)close()});
 }
 function footer(d){
-  $('#footer').innerHTML='<div class="footer-inner"><div class="footer-slogan">'+title(d.brand.footerTitle,'p','farewell')+'<span class="swoosh"></span></div><div class="footer-brand">'+brand(d.brand)+'</div><nav aria-label="Điều hướng chân trang">'+d.navigation.map(n=>link(n.label,draftHref(n.href),'footer-link')).join('')+'</nav><div class="footer-contact"><small>Hotline</small><a class="phone" href="tel:'+esc(d.brand.hotline)+'">'+esc(d.brand.hotline)+'</a>'+link('TikTok',d.brand.tiktok,'footer-link',true)+link('Facebook',d.brand.facebook,'footer-link',true)+'</div></div>';
+  $('#footer').innerHTML='<div class="footer-inner"><div class="footer-slogan">'+title(d.brand.footerTitle,'p','farewell')+'<span class="swoosh"></span></div><div class="footer-brand">'+brand(d.brand)+'</div><nav aria-label="Điều hướng chân trang">'+d.navigation.map(n=>link(n.label,draftHref(n.href),'footer-link')).join('')+'</nav><div class="footer-contact"><small>Hotline</small><a class="phone" href="'+url(tel(d.brand.hotline))+'">'+esc(d.brand.hotline)+'</a>'+link('TikTok',d.brand.tiktok,'footer-link',true)+link('Facebook',d.brand.facebook,'footer-link',true)+'</div></div>';
 }
 function hero({text,image,labelText='',subtitle='',description='',buttons='',className='',alt=''}) {
  return '<section class="hero '+className+'"><div class="hero-copy"><div class="hero-copy-inner">'+(labelText?label(labelText):'')+title(text,'h1')+(subtitle?para(subtitle,'hero-subtitle'):'')+(description?para(description,'hero-description'):'')+buttons+'</div></div>'+pic(image,alt||text,'hero-photo arc-left',true)+'</section>';
@@ -37,7 +38,7 @@ function strip(v,home=false){
  return '<section class="values-strip '+(home?'olive':'rust')+' reveal"><div class="values-icon">'+pic(v.image,'Biểu tượng cánh cửa mở về quê hương','door-art')+'</div><div class="values-copy">'+title(v.title)+(home?'':para(v.description))+'</div>'+(home?'<div class="values-side"><h3>Tầm nhìn</h3>'+para(v.visionShort)+'<h3>Sứ mệnh</h3>'+para(v.mission)+'</div>':'')+'</section>';
 }
 function miniTimeline(items){return '<ol class="mini-timeline">'+items.map(x=>'<li><strong>'+esc(x.year)+'</strong><span>'+esc(x.label)+'</span></li>').join('')+'</ol>'}
-function tiles(items,cls='') {return '<div class="cards '+cls+'">'+items.map(x=>'<article class="feature-card reveal">'+pic(x.image,x.name||x.title,'card-photo')+title(x.title||x.name,'h3')+(x.description?para(x.description):'')+'</article>').join('')+'</div>'}
+function tiles(items,cls='',tag='h3') {return '<div class="cards '+cls+'">'+items.map(x=>'<article class="feature-card reveal">'+pic(x.image,x.name||x.title,'card-photo')+title(x.title||x.name,tag)+(x.description?para(x.description):'')+'</article>').join('')+'</div>'}
 function mapLink(s,cls='textlink'){return link('Chỉ đường','https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(s.mapQuery),cls,true)}
 function storeCard(s,compact=false){
  const href=draftHref('cua-hang.html#'+(s.slug||''));
@@ -55,9 +56,9 @@ function storeProfile(s){
  return '<article class="store-profile reveal" id="'+esc(s.slug)+'"><figure>'+pic(s.image,s.name+' – hình ảnh minh họa','branch-photo')+'<figcaption>'+esc(s.imageCaption)+'</figcaption></figure><div class="branch-copy">'+label(s.name+' · '+s.openingDate)+title(s.storyTitle)+para(s.storySubtitle,'branch-subtitle')+'<div class="branch-paragraphs">'+s.storyParagraphs.map(p=>para(p)).join('')+'</div><div class="branch-quote">'+esc(s.storyLine)+'</div><div class="branch-details"><p><strong>Địa chỉ</strong> '+esc(s.address)+'</p><p><strong>Giờ mở cửa</strong> '+esc(s.hours)+'</p></div><div class="actions">'+mapLink(s,'btn primary')+link('Ghé xem menu',draftHref('menu.html'),'btn outline')+'</div></div></article>';
 }
 function promoStatus(p,now=Date.now()){
- if(p.status==='pending')return 'pending';
- if(p.status!=='published')return 'hidden';
+ if(p.status!=='pending'&&p.status!=='published')return 'hidden';
  const start=p.startsAt?Date.parse(p.startsAt):-Infinity,end=p.endsAt?Date.parse(p.endsAt):Infinity;
+ if(p.status==='pending')return now>=end?'hidden':'pending';
  if(Number.isNaN(start)||Number.isNaN(end)||end<=start||now<start||now>=end)return 'hidden';
  return 'published';
 }
@@ -69,8 +70,8 @@ function perks(d){
  const o=d.perks,showRewards=o.membershipStatus!=='hidden';
  const promos=o.promotions.map(p=>promoCard(p)).filter(Boolean);
  return hero({text:o.title,labelText:o.label,subtitle:o.subtitle,description:o.description,image:o.image,className:'perks-hero',alt:'Hai ly trà trong cuộc hẹn tại quán',buttons:'<div class="actions">'+link('Xem ưu đãi','#khuyen-mai','btn primary')+link('Tích lá thành viên','#tich-la','btn outline')+'</div>'})+
- '<section class="promotions-section section-pad reveal" id="khuyen-mai">'+title(o.promotionsTitle)+para(o.promotionsDescription,'section-description')+(promos.length?'<div class="promo-grid">'+promos.join('')+'</div>':'<div class="empty-promos">'+para(o.emptyPromotions)+link('Gọi tụi mình','tel:'+d.brand.hotline,'textlink')+'</div>')+'</section>'+
- '<section class="membership-section" id="tich-la"><div class="membership-hero reveal">'+pic(o.membershipImage,'Trà và cà phê cùng những chiếc lá thân tình','member-photo')+'<div class="member-copy">'+label(o.membershipLabel)+title(o.membershipTitle)+para(o.membershipDescription)+link(o.membershipCta,o.membershipUrl,'btn light',true)+'</div></div><div class="member-content section-pad reveal">'+(showRewards?'<div class="reward-layout"><article class="earn-card"><p class="eyebrow">'+esc(o.earnTitle)+'</p><strong>'+esc(o.earnValue)+'</strong>'+para(o.earnDescription)+'</article><div class="rewards"><h2>'+esc(o.rewardsTitle)+'</h2><div class="reward-grid">'+o.rewards.map(r=>'<article class="reward-card"><strong>'+esc(r.points)+'</strong><h3>'+esc(r.gift)+'</h3>'+para(r.description)+'</article>').join('')+'</div></div></div>'+para(o.membershipNote,'membership-note'):'')+'<div class="member-steps"><h2>'+esc(o.stepsTitle)+'</h2><div class="step-grid">'+o.steps.map((x,i)=>'<article><span class="step-icon" aria-hidden="true">'+(i+1)+'</span><h3>'+esc(x.title)+'</h3>'+para(x.description)+'</article>').join('')+'</div></div><div class="member-cta">'+link(o.membershipCta,o.membershipUrl,'btn primary',true)+link('Hỏi tụi mình','tel:'+d.brand.hotline,'btn outline')+'</div></div></section>';
+ '<section class="promotions-section section-pad reveal" id="khuyen-mai">'+title(o.promotionsTitle)+para(o.promotionsDescription,'section-description')+(promos.length?'<div class="promo-grid">'+promos.join('')+'</div>':'<div class="empty-promos">'+para(o.emptyPromotions)+link('Gọi tụi mình',tel(d.brand.hotline),'textlink')+'</div>')+'</section>'+
+ '<section class="membership-section" id="tich-la"><div class="membership-hero reveal">'+pic(o.membershipImage,'Trà và cà phê cùng những chiếc lá thân tình','member-photo')+'<div class="member-copy">'+label(o.membershipLabel)+title(o.membershipTitle)+para(o.membershipDescription)+link(o.membershipCta,o.membershipUrl,'btn light',true)+'</div></div><div class="member-content section-pad reveal">'+(showRewards?'<div class="reward-layout"><article class="earn-card"><p class="eyebrow">'+esc(o.earnTitle)+'</p><strong>'+esc(o.earnValue)+'</strong>'+para(o.earnDescription)+'</article><div class="rewards"><h2>'+esc(o.rewardsTitle)+'</h2><div class="reward-grid">'+o.rewards.map(r=>'<article class="reward-card"><strong>'+esc(r.points)+'</strong><h3>'+esc(r.gift)+'</h3>'+para(r.description)+'</article>').join('')+'</div></div></div>'+para(o.membershipNote,'membership-note'):'')+'<div class="member-steps"><h2>'+esc(o.stepsTitle)+'</h2><div class="step-grid">'+o.steps.map((x,i)=>'<article><span class="step-icon" aria-hidden="true">'+(i+1)+'</span><h3>'+esc(x.title)+'</h3>'+para(x.description)+'</article>').join('')+'</div></div><div class="member-cta">'+link(o.membershipCta,o.membershipUrl,'btn primary',true)+link('Hỏi tụi mình',tel(d.brand.hotline),'btn outline')+'</div></div></section>';
 }
 function home(d){
  const o=d.home;
@@ -101,16 +102,16 @@ function ganh(d){
 }
 function menu(d){
  const o=d.menu;
- return '<section class="menu-page section-pad"><div class="intro reveal">'+title(o.title,'h1')+'<div>'+para(o.subtitle,'hero-subtitle')+para(o.description)+'</div></div>'+tiles(o.featured,'large-cards')+'<section class="menu-list reveal"><div class="section-heading"><h2>Khám phá menu</h2></div><div class="filters" role="group" aria-label="Lọc theo nhóm món"><button class="filter active" data-filter="all" aria-pressed="true">Tất cả</button>'+o.categories.map((x,i)=>'<button class="filter" data-filter="'+i+'" aria-pressed="false">'+esc(x.name)+'</button>').join('')+'</div><div class="category-grid">'+o.categories.map((x,i)=>'<article class="category" data-category="'+i+'">'+title(x.name,'h3')+'<ul>'+x.items.map(y=>'<li>'+esc(y)+'</li>').join('')+'</ul></article>').join('')+'</div>'+para(o.note,'menu-note')+'</section></section>';
+ return '<section class="menu-page section-pad"><div class="intro reveal">'+title(o.title,'h1')+'<div>'+para(o.subtitle,'hero-subtitle')+para(o.description)+'</div></div>'+tiles(o.featured,'large-cards','h2')+'<section class="menu-list reveal"><div class="section-heading"><h2>Khám phá menu</h2></div><div class="filters" role="group" aria-label="Lọc theo nhóm món"><button class="filter active" data-filter="all" aria-pressed="true">Tất cả</button>'+o.categories.map((x,i)=>'<button class="filter" data-filter="'+i+'" aria-pressed="false">'+esc(x.name)+'</button>').join('')+'</div><div class="category-grid">'+o.categories.map((x,i)=>'<article class="category" data-category="'+i+'">'+title(x.name,'h3')+'<ul>'+x.items.map(y=>'<li>'+esc(y)+'</li>').join('')+'</ul></article>').join('')+'</div>'+para(o.note,'menu-note')+'</section></section>';
 }
 function stores(d){
  const o=d.stores;
- return '<section class="stores-page section-pad"><div class="intro reveal">'+title(o.title,'h1')+'<div>'+para(o.subtitle,'hero-subtitle')+para(o.description)+'</div></div><div class="branch-nav">'+o.items.map(x=>link(x.name,'#'+x.slug,'btn outline')).join('')+'</div><div class="branch-list">'+o.items.map(x=>storeProfile(x)).join('')+'</div><div class="visit-band reveal">'+title('Ghé chơi nghen!')+'<div>'+para('Tụi mình luôn mong được đón bạn.')+link('Gọi '+d.brand.hotline,'tel:'+d.brand.hotline,'btn light')+'</div></div></section>';
+ return '<section class="stores-page section-pad"><div class="intro reveal">'+title(o.title,'h1')+'<div>'+para(o.subtitle,'hero-subtitle')+para(o.description)+'</div></div><div class="branch-nav">'+o.items.map(x=>link(x.name,'#'+x.slug,'btn outline')).join('')+'</div><div class="branch-list">'+o.items.map(x=>storeProfile(x)).join('')+'</div><div class="visit-band reveal">'+title('Ghé chơi nghen!')+'<div>'+para('Tụi mình luôn mong được đón bạn.')+link('Gọi '+d.brand.hotline,tel(d.brand.hotline),'btn light')+'</div></div></section>';
 }
 function join(d){
  const o=d.join;
- return hero({text:o.title,labelText:o.label,subtitle:o.subtitle,description:o.description,image:o.image,buttons:'<div class="actions">'+link('Liên hệ NGHEN','tel:'+d.brand.hotline,'btn primary')+'</div>',alt:'Những người trẻ chuẩn bị đồ uống tại quán'})+
- '<section class="section-pad join-contact reveal">'+title(o.contactTitle)+para(o.contactDescription)+link('Gọi '+d.brand.hotline,'tel:'+d.brand.hotline,'btn primary')+'</section>'+strip(d.values,true);
+ return hero({text:o.title,labelText:o.label,subtitle:o.subtitle,description:o.description,image:o.image,buttons:'<div class="actions">'+link('Liên hệ NGHEN',tel(d.brand.hotline),'btn primary')+'</div>',alt:'Những người trẻ chuẩn bị đồ uống tại quán'})+
+ '<section class="section-pad join-contact reveal">'+title(o.contactTitle)+para(o.contactDescription)+link('Gọi '+d.brand.hotline,tel(d.brand.hotline),'btn primary')+'</section>'+strip(d.values,true);
 }
 function initAnimations(){
  const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -126,6 +127,12 @@ function mergeDraft(base,raw){
  if(base&&typeof base==='object')return Object.fromEntries(Object.entries(base).map(([k,v])=>[k,mergeDraft(v,raw?.[k])]));
  return typeof raw===typeof base?raw:base;
 }
+function scrollToHash(){
+ if(!location.hash)return;
+ let id=location.hash.slice(1);try{id=decodeURIComponent(id)}catch{}
+ const el=document.getElementById(id);
+ if(el){el.classList.add('visible');requestAnimationFrame(()=>el.scrollIntoView({block:'start',behavior:'instant'}))}
+}
 async function init(){
  try {
    let d=await fetch('content.json',{cache:'no-cache'}).then(r=>{if(!r.ok)throw Error('Không tải được nội dung');return r.json()});
@@ -133,7 +140,7 @@ async function init(){
    data=d;header(d);
    $('#main').innerHTML=({home,story,ganh,menu,perks,stores,join}[page]||home)(d);
    footer(d);initAnimations();
-   if(location.hash){const id=decodeURIComponent(location.hash.slice(1));const el=document.getElementById(id);if(el){el.classList.add('visible');requestAnimationFrame(()=>el.scrollIntoView({block:'start',behavior:'instant'}))}}
+   scrollToHash();
    if(draftMode){
      const bar=document.createElement('div');bar.className='draft-bar';bar.innerHTML='Đang xem bản nháp trên thiết bị này · <a href="editor.html">Quay lại chỉnh sửa</a>';document.body.prepend(bar);
      document.querySelectorAll('a[href$=".html"]').forEach(a=>{if(a.getAttribute('href')!=='editor.html')a.href=draftHref(a.getAttribute('href'))})
