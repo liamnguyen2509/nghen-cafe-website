@@ -1,12 +1,21 @@
 // Tạo HTML tĩnh, sitemap.xml, robots.txt và 404.html trong dist/ từ dist/content.json và site.config.json.
 // Chạy: node build.mjs   (Node 22 trở lên, không cần cài thư viện)
 import {readFileSync,writeFileSync,existsSync} from 'node:fs';
-import {renderPage,esc,tel} from './dist/render.js';
+import {renderPage,esc,tel,localImage} from './dist/render.js';
 
 const root=new URL('./',import.meta.url);
 const read=p=>JSON.parse(readFileSync(new URL(p,root),'utf8'));
 const write=(name,text)=>writeFileSync(new URL('dist/'+name,root),text);
 const site=read('site.config.json'),data=read('dist/content.json');
+// Dừng sớm nếu ảnh sai đường dẫn, thay vì đưa ảnh hỏng lên website.
+const badImages=[];
+(function check(value,path){
+  if(Array.isArray(value))value.forEach((v,i)=>check(v,path+'['+i+']'));
+  else if(value&&typeof value==='object')Object.entries(value).forEach(([k,v])=>check(v,path?path+'.'+k:k));
+  else if(/(image|gallery\[\d+\])$/i.test(path)&&!(localImage(value)&&existsSync(new URL('dist/'+value,root))))badImages.push(path+' = "'+value+'"');
+})(data,'');
+if(badImages.length){console.error('Ảnh trong content.json phải là file có sẵn trong dist/assets/:\n- '+badImages.join('\n- '));process.exit(1)}
+
 const base=site.siteUrl.replace(/\/+$/,'');
 const cleanPath=file=>file==='index.html'?'/':'/'+file.replace(/\.html$/,'');
 

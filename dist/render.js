@@ -7,7 +7,9 @@ const url = (v='') => {
   if (/^(https?:\/\/|tel:|#|(?:assets\/|\.\/)|[\w-]+\.html(?:[?#].*)?$)/i.test(s)) return esc(s);
   return '#';
 };
-const pic = (src, alt, kind='', eager=false) => '<div class="photo '+kind+'"><img '+(eager?'fetchpriority="high"':'loading="lazy"')+' decoding="async" src="'+url(src)+'" alt="'+esc(alt)+'"></div>';
+// Ảnh chỉ lấy từ thư mục assets/ của website, khớp với img-src 'self' trong _headers.
+const localImage = v => /^assets\/(?!.*\.\.)[\w./-]+$/.test(String(v??''));
+const pic = (src, alt, kind='', eager=false) => '<div class="photo '+kind+'">'+(localImage(src)?'<img '+(eager?'fetchpriority="high"':'loading="lazy"')+' decoding="async" src="'+esc(src)+'" alt="'+esc(alt)+'">':'')+'</div>';
 const link = (text,href,type='textlink',target='') => '<a class="'+type+'" href="'+url(href)+'" '+(target?'target="_blank" rel="noopener noreferrer"':'')+'>'+esc(text)+'</a>';
 const title = (text,tag='h2',cls='')=>'<'+tag+' class="'+cls+'">'+multiline(text)+'</'+tag+'>';
 const para = (text,cls='')=>'<p class="'+cls+'">'+esc(text)+'</p>';
@@ -48,9 +50,11 @@ function longStory(o){
 function storeProfile(s){
  return '<article class="store-profile reveal" id="'+esc(s.slug)+'"><figure>'+pic(s.image,s.name+' – hình ảnh minh họa','branch-photo')+'<figcaption>'+esc(s.imageCaption)+'</figcaption></figure><div class="branch-copy">'+label(s.name+' · '+s.openingDate)+title(s.storyTitle)+para(s.storySubtitle,'branch-subtitle')+'<div class="branch-paragraphs">'+s.storyParagraphs.map(p=>para(p)).join('')+'</div><div class="branch-quote">'+esc(s.storyLine)+'</div><div class="branch-details"><p><strong>Địa chỉ</strong> '+esc(s.address)+'</p><p><strong>Giờ mở cửa</strong> '+esc(s.hours)+'</p></div><div class="actions">'+mapLink(s,'btn primary')+link('Ghé xem menu',draftHref('menu.html'),'btn outline')+'</div></div></article>';
 }
+// Chỉ nhận ngày ISO có múi giờ (2027-01-01T00:00:00+07:00). Date.parse tự hiểu 01/02/2026 theo kiểu Mỹ là 2 tháng 1.
+const parseDate = v => /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2})?(Z|[+-]\d{2}:\d{2})$/.test(v)?Date.parse(v):NaN;
 function promoStatus(p,now=Date.now()){
  if(p.status!=='pending'&&p.status!=='published')return 'hidden';
- const start=p.startsAt?Date.parse(p.startsAt):-Infinity,end=p.endsAt?Date.parse(p.endsAt):Infinity;
+ const start=p.startsAt?parseDate(p.startsAt):-Infinity,end=p.endsAt?parseDate(p.endsAt):Infinity;
  if(p.status==='pending')return now>=end?'hidden':'pending';
  if(Number.isNaN(start)||Number.isNaN(end)||end<=start||now<start||now>=end)return 'hidden';
  return 'published';
@@ -113,7 +117,7 @@ function notfound(){
  return '<section class="section-pad">'+title('Trang này đi lạc rồi nghen.','h1')+para('Đường dẫn không còn hoặc đã đổi. Mình ghé lại trang chủ hoặc xem menu nha.','section-description')+'<div class="actions">'+link('Về trang chủ','index.html','btn primary')+link('Xem menu','menu.html','btn outline')+'</div></section>';
 }
 const pages={home,story,ganh,menu,perks,stores,join,notfound};
-export {esc,tel,pageHref};
+export {esc,tel,url,localImage,promoStatus,pageHref};
 export function renderPage(name,d,{draft=false}={}){
  page=pages[name]?name:'home';draftMode=draft;
  return {header:header(d),main:pages[page](d),footer:footer(d)};
