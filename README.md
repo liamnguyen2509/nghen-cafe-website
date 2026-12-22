@@ -13,7 +13,7 @@ Bản website gồm trang chủ, NGHEN kể (bản kể dài Hành trình trở 
 Dùng serve.py vì link trong trang là địa chỉ gọn (/menu thay cho /menu.html), giống hosting. Không mở trực tiếp index.html bằng file://.
 
 ## Cập nhật nội dung
-- Mở http://localhost:8000/editor.html để biên tập và xem bản nháp.
+- Mở http://localhost:8000/editor.html để biên tập và xem bản nháp. Trang này nằm trong thư mục editor/, chỉ chạy trên máy bằng serve.py và không được đưa lên hosting.
 - Tải content.json từ trang biên tập rồi thay thế dist/content.json, sau đó chạy `node build.mjs` để tạo lại các trang HTML.
 - Khi push content.json lên nhánh main, GitHub Actions tự chạy bước build và commit HTML mới.
 - Không sửa tay các file HTML trong dist/ (trừ editor.html): build sẽ ghi đè.
@@ -33,3 +33,8 @@ Dùng serve.py vì link trong trang là địa chỉ gọn (/menu thay cho /menu
 - Tên miền, title và description từng trang nằm trong site.config.json. **Khi đổi tên miền, sửa `siteUrl` rồi chạy `node build.mjs`.**
 - Build tạo canonical, Open Graph, dữ liệu cửa hàng cho Google (schema.org), sitemap.xml, robots.txt và 404.html.
 - Ảnh hiện khi chia sẻ link: dist/assets/share/ (1200×630, mỗi trang một ảnh).
+
+## Bảo mật
+- Security header nằm trong dist/_headers (Cloudflare tự áp dụng; hosting khác phải khai báo lại theo cách của hosting đó).
+- Content-Security-Policy chỉ cho phép file của chính website. Muốn thêm dịch vụ ngoài (Google Analytics, Cloudflare Web Analytics, bản đồ nhúng...) phải thêm đúng tên miền của dịch vụ đó, không dùng `unsafe-inline`.
+- Chạy test: `node --test`. GitHub tự chạy test này cho mỗi pull request.

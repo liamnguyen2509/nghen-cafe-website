@@ -39,8 +39,8 @@ function field(v,path,key){
  if(options){options.forEach(([val,label])=>{const option=el('option','',label);option.value=val;input.append(option)})}
  input.setAttribute('aria-label',groupName(key));input.value=v??'';if(!options){if(long)input.rows=String(v).length>230?6:3;else input.type='text'}
  if(key==='startsAt'||key==='endsAt')input.placeholder='VD: 2027-01-01T00:00:00+07:00';
- const image=/image|gallery/i.test(key)||/\.(webp|jpg|png|jpeg|avif)(\?|$)/i.test(v);
- if(image){const preview=el('img');preview.alt='Xem trước ảnh';preview.loading='lazy';preview.src=v;wrap.append(preview);input.onchange=()=>{preview.src=input.value}}
+ const image=/image$|^gallery/i.test(key)||/\.(webp|jpg|png|jpeg|avif)(\?|$)/i.test(v);
+ if(image){const preview=el('img');preview.alt='Xem trước ảnh';preview.loading='lazy';const hint=el('span','image-error');const show=()=>{const ok=/^assets\/(?!.*\.\.)[\w./-]+$/.test(input.value);preview.hidden=!ok;if(ok)preview.src=input.value;else preview.removeAttribute('src');hint.textContent=ok?'':'Ảnh phải nằm trong assets/images/, tên file không dấu và không có khoảng trắng.'};show();wrap.append(preview,hint);input.onchange=show}
  input.oninput=()=>{set(path,input.value);checkDates()};wrap.append(input);
  if(key==='startsAt'||key==='endsAt'){
   const error=el('span','date-error');error.setAttribute('role','alert');

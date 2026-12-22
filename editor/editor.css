@@ -2,3 +2,5 @@
 .edit-field select{font:400 15px/1.5 var(--sans);border:1px solid #bcae94;color:var(--ink);border-radius:8px;background:#fff9ed;padding:10px;max-width:100%;width:100%}.edit-field select:focus{outline:2px solid var(--gold);outline-offset:1px}
 
 .date-error{color:var(--rust);font-size:13px}.date-error:empty{display:none}.edit-field [aria-invalid=true]{border-color:var(--rust)}
+.image-error{color:var(--rust);font-size:13px}.image-error:empty{display:none}
+.edit-field img[hidden]{display:none}
