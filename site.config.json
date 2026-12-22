@@ -1,0 +1,50 @@
+{
+  "siteUrl": "https://nghen-cafe-website.lam-nguyenthai2509.workers.dev",
+  "siteName": "NGHEN Trà & Cà phê",
+  "locality": "Tuy Hòa",
+  "country": "VN",
+  "pages": {
+    "home": {
+      "file": "index.html",
+      "breadcrumb": "Trang chủ",
+      "title": "NGHEN Trà & Cà phê | Quán trà, cà phê ở Tuy Hòa",
+      "description": "NGHEN là quán trà và cà phê thân tình ở Tuy Hòa với hai cửa hàng Trường Chinh và Nguyễn Huệ. Mở cửa 06:30 – 22:00. Ghé chơi nghen!"
+    },
+    "story": {
+      "file": "nghen-ke.html",
+      "breadcrumb": "NGHEN kể",
+      "title": "NGHEN kể: từ The Lava đến NGHEN ở Tuy Hòa",
+      "description": "Từ những ly nước đầu tiên bán ở Sài Gòn năm 2024 đến hai cửa hàng tại Tuy Hòa. Câu chuyện trở về quê nhà của The Lava, nay là NGHEN."
+    },
+    "ganh": {
+      "file": "chuyen-ben-ganh.html",
+      "breadcrumb": "Chuyện bên gánh",
+      "title": "Chuyện bên gánh: ngồi bàn gánh ở Tuy Hòa | NGHEN",
+      "description": "Bàn gánh lấy ý tưởng từ gánh hàng rong quê nhà, nơi bạn bè ngồi gần nhau hơn bên ly trà, ly cà phê và những câu chuyện nhỏ mỗi ngày."
+    },
+    "menu": {
+      "file": "menu.html",
+      "breadcrumb": "Menu",
+      "title": "Menu trà, cà phê phin, trà trái cây | NGHEN Tuy Hòa",
+      "description": "Menu NGHEN: Trà Vân Nguyệt, cà phê phin, phin kem trứng, bạc sỉu, trà trái cây, trà sữa, latte và cacao. Hỏi quán về món đang có và giá."
+    },
+    "perks": {
+      "file": "uu-dai.html",
+      "breadcrumb": "Ưu đãi & Tích lá",
+      "title": "Ưu đãi & tích lá thành viên | NGHEN Trà & Cà phê",
+      "description": "Xem chương trình ưu đãi tại NGHEN, đăng ký thành viên và tích lá mỗi lần ghé quán để đổi quà theo chính sách thành viên hiện hành."
+    },
+    "stores": {
+      "file": "cua-hang.html",
+      "breadcrumb": "Cửa hàng",
+      "title": "Cửa hàng NGHEN ở Tuy Hòa: Trường Chinh, Nguyễn Huệ",
+      "description": "Hai cửa hàng NGHEN tại 244C Trường Chinh và 229 Nguyễn Huệ, Tuy Hòa. Mở cửa 06:30 – 22:00. Xem chỉ đường, giờ mở cửa và hotline."
+    },
+    "join": {
+      "file": "dong-hanh.html",
+      "breadcrumb": "Đồng hành",
+      "title": "Làm việc và hợp tác cùng NGHEN ở Tuy Hòa",
+      "description": "NGHEN tìm những bạn trẻ yêu công việc phục vụ và muốn học hỏi mỗi ngày tại Tuy Hòa. Liên hệ để hỏi về cơ hội làm việc hoặc hợp tác."
+    }
+  }
+}

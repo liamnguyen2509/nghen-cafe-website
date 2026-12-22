@@ -1,0 +1,27 @@
+# Khi content.json hoặc cấu hình thay đổi trên main, tạo lại các trang HTML và commit nếu có khác biệt.
+name: Build pages
+on:
+  push:
+    branches: [main]
+    paths: [dist/content.json, dist/render.js, site.config.json, build.mjs]
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: build-pages
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node build.mjs
+      - name: Commit generated pages
+        run: |
+          git add dist
+          git diff --cached --quiet && exit 0
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Rebuild static pages"
+          git push

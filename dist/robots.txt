@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://nghen-cafe-website.lam-nguyenthai2509.workers.dev/sitemap.xml
